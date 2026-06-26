@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeopleHub – Sistema de RH Inteligente</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #5B4FE8;
+      --primary-dark: #3d32c4;
+      --primary-light: #7B6FF0;
+      --accent: #FF6B6B;
+      --accent2: #4ECDC4;
+      --text: #1A1A2E;
+      --text-muted: #6B7280;
+      --bg: #F8F9FF;
+      --white: #FFFFFF;
+      --card-border: rgba(91,79,232,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 64px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(91,79,232,0.08);
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 4px 32px rgba(91,79,232,0.12); }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: .95rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-cta { display: flex; gap: 12px; align-items: center; }
+    .btn-ghost { padding: 9px 20px; border: 1.5px solid var(--primary); border-radius: 8px; color: var(--primary); font-weight: 600; font-size: .9rem; text-decoration: none; transition: background .2s, color .2s; }
+    .btn-ghost:hover { background: var(--primary); color: #fff; }
+    .btn-primary { padding: 9px 22px; background: var(--primary); border-radius: 8px; color: #fff; font-weight: 600; font-size: .9rem; text-decoration: none; box-shadow: 0 4px 16px rgba(91,79,232,.35); transition: transform .2s, box-shadow .2s; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(91,79,232,.45); }
+
+    .hero { min-height: 100vh; display: flex; align-items: center; padding: 120px 64px 80px; position: relative; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #f0eeff 0%, #e8f4ff 50%, #f5fff8 100%); z-index: 0; }
+    .hero-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35; pointer-events: none; }
+    .hero-blob-1 { width: 600px; height: 600px; background: var(--primary); top: -200px; right: -100px; }
+    .hero-blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; right: 300px; }
+    .hero-blob-3 { width: 300px; height: 300px; background: var(--accent); top: 100px; left: -80px; }
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(91,79,232,0.1); border: 1px solid rgba(91,79,232,0.2); border-radius: 100px; padding: 6px 16px; font-size: .8rem; font-weight: 600; color: var(--primary); margin-bottom: 24px; }
+    .badge-dot { width: 7px; height: 7px; background: var(--accent2); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.3); } }
+    .hero h1 { font-size: 3.6rem; font-weight: 900; line-height: 1.1; letter-spacing: -.03em; margin-bottom: 24px; }
+    .hero h1 span { background: linear-gradient(135deg, var(--primary), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { font-size: 1.15rem; color: var(--text-muted); max-width: 480px; margin-bottom: 40px; }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-hero { padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: all .2s; }
+    .btn-hero-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; box-shadow: 0 8px 32px rgba(91,79,232,.4); }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(91,79,232,.5); }
+    .btn-hero-secondary { background: #fff; color: var(--text); border: 1.5px solid rgba(0,0,0,0.1); box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    .btn-hero-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .hero-stats { display: flex; gap: 40px; margin-top: 48px; }
+    .hero-stat strong { display: block; font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    .hero-stat span { font-size: .85rem; color: var(--text-muted); }
+
+    .hero-visual { position: relative; }
+    .dashboard-preview { background: #fff; border-radius: 20px; box-shadow: 0 32px 80px rgba(91,79,232,.18), 0 0 0 1px rgba(91,79,232,.08); overflow: hidden; transform: perspective(1000px) rotateY(-6deg) rotateX(2deg); transition: transform .4s; }
+    .dashboard-preview:hover { transform: perspective(1000px) rotateY(-2deg) rotateX(1deg); }
+    .db-topbar { background: linear-gradient(135deg, var(--primary) 0%, #7B6FF0 100%); padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+    .db-dots { display: flex; gap: 6px; }
+    .db-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .db-dot-r { background: #FF5F57; } .db-dot-y { background: #FEBC2E; } .db-dot-g { background: #28C840; }
+    .db-title { color: rgba(255,255,255,.8); font-size: .78rem; margin-left: 4px; font-weight: 500; }
+    .db-body { padding: 20px; }
+    .db-greeting { font-size: .85rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+    .db-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .db-card { background: var(--bg); border-radius: 10px; padding: 12px; border: 1px solid var(--card-border); }
+    .db-card-icon { font-size: 1.1rem; margin-bottom: 4px; }
+    .db-card-val { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .db-card-label { font-size: .6rem; color: var(--text-muted); }
+    .db-card-delta { font-size: .6rem; color: #22c55e; font-weight: 600; }
+    .db-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .db-chart-box { background: var(--bg); border-radius: 10px; padding: 12px; border: 1px solid var(--card-border); }
+    .db-chart-title { font-size: .65rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .db-bars { display: flex; align-items: flex-end; gap: 5px; height: 50px; }
+    .db-bar { flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--primary-light), var(--primary)); opacity: .85; }
+    .db-activity { font-size: .6rem; color: var(--text-muted); line-height: 1.8; }
+    .db-activity-item { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,.04); }
+    .db-activity-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+    .logos-section { padding: 48px 64px; text-align: center; background: #fff; border-top: 1px solid rgba(91,79,232,.06); border-bottom: 1px solid rgba(91,79,232,.06); }
+    .logos-label { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 28px; }
+    .logos-row { display: flex; justify-content: center; align-items: center; gap: 56px; flex-wrap: wrap; }
+    .logo-item { font-size: 1.1rem; font-weight: 800; color: #C0C0D0; letter-spacing: -.02em; }
+
+    .section { padding: 100px 64px; max-width: 1200px; margin: 0 auto; }
+    .section-tag { display: inline-block; background: rgba(91,79,232,.08); color: var(--primary); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; padding: 5px 14px; border-radius: 100px; margin-bottom: 16px; }
+    .section-title { font-size: 2.6rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 16px; }
+    .section-title span { background: linear-gradient(135deg, var(--primary), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .section-sub { font-size: 1.05rem; color: var(--text-muted); max-width: 560px; margin-bottom: 60px; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .feature-card { background: #fff; border-radius: 18px; padding: 32px; border: 1px solid var(--card-border); transition: transform .25s, box-shadow .25s; position: relative; overflow: hidden; }
+    .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent2)); opacity: 0; transition: opacity .25s; }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 48px rgba(91,79,232,.12); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 20px; }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { font-size: .9rem; color: var(--text-muted); line-height: 1.7; }
+
+    .metrics-section { background: linear-gradient(135deg, var(--primary) 0%, #3d32c4 100%); padding: 80px 64px; margin: 0; }
+    .metrics-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .metrics-text h2 { font-size: 2.4rem; font-weight: 900; color: #fff; letter-spacing: -.03em; margin-bottom: 16px; line-height: 1.2; }
+    .metrics-text p { color: rgba(255,255,255,.7); font-size: 1rem; margin-bottom: 32px; }
+    .btn-white { display: inline-block; padding: 14px 32px; background: #fff; color: var(--primary); font-weight: 700; border-radius: 10px; text-decoration: none; font-size: .95rem; transition: transform .2s, box-shadow .2s; box-shadow: 0 4px 20px rgba(0,0,0,.15); }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+    .metrics-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .metric-box { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 28px 24px; backdrop-filter: blur(8px); }
+    .metric-num { font-size: 2.8rem; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 6px; }
+    .metric-label { color: rgba(255,255,255,.7); font-size: .85rem; }
+
+    .steps-section { padding: 100px 64px; background: #fff; }
+    .steps-inner { max-width: 1200px; margin: 0 auto; }
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 60px; position: relative; }
+    .steps-grid::before { content: ''; position: absolute; top: 28px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, var(--primary), var(--accent2)); opacity: .25; z-index: 0; }
+    .step { text-align: center; position: relative; z-index: 1; }
+    .step-num { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 6px 20px rgba(91,79,232,.35); }
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: .85rem; color: var(--text-muted); }
+
+    .testimonials-section { padding: 100px 64px; background: var(--bg); }
+    .testimonials-inner { max-width: 1200px; margin: 0 auto; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+    .testimonial-card { background: #fff; border-radius: 18px; padding: 32px; border: 1px solid var(--card-border); transition: transform .25s, box-shadow .25s; }
+    .testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 20px 48px rgba(91,79,232,.1); }
+    .stars { color: #FBBF24; font-size: 1rem; margin-bottom: 16px; }
+    .testimonial-text { font-size: .9rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 20px; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; color: #fff; }
+    .author-name { font-weight: 700; font-size: .9rem; }
+    .author-role { font-size: .78rem; color: var(--text-muted); }
+
+    .pricing-section { padding: 100px 64px; background: #fff; }
+    .pricing-inner { max-width: 1200px; margin: 0 auto; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+    .pricing-card { border-radius: 20px; padding: 36px 32px; border: 1.5px solid var(--card-border); position: relative; transition: transform .25s; }
+    .pricing-card:hover { transform: translateY(-4px); }
+    .pricing-card.featured { background: linear-gradient(135deg, var(--primary) 0%, #3d32c4 100%); border-color: transparent; box-shadow: 0 24px 64px rgba(91,79,232,.35); }
+    .pricing-card.featured * { color: rgba(255,255,255,.9) !important; }
+    .pricing-card.featured h3, .pricing-card.featured .price-num { color: #fff !important; }
+    .price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700; padding: 4px 14px; border-radius: 100px; }
+    .pricing-card h3 { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: 16px; }
+    .price-num { font-size: 3rem; font-weight: 900; color: var(--text); line-height: 1; }
+    .price-unit { font-size: .85rem; color: var(--text-muted); margin-bottom: 28px; }
+    .price-features { list-style: none; margin-bottom: 32px; }
+    .price-features li { display: flex; align-items: center; gap: 8px; font-size: .9rem; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,.04); }
+    .pricing-card.featured .price-features li { border-bottom-color: rgba(255,255,255,.1); }
+    .check { color: #22c55e; font-size: .9rem; }
+    .pricing-card.featured .check { color: #86efac !important; }
+    .btn-plan { display: block; text-align: center; padding: 13px; border-radius: 10px; font-weight: 700; font-size: .95rem; text-decoration: none; transition: all .2s; }
+    .btn-plan-outline { border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-plan-outline:hover { background: var(--primary); color: #fff; }
+    .btn-plan-white { background: #fff; color: var(--primary); box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+    .btn-plan-white:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+
+    .cta-section { padding: 100px 64px; background: var(--bg); }
+    .cta-inner { max-width: 760px; margin: 0 auto; text-align: center; }
+    .cta-inner h2 { font-size: 3rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 16px; }
+    .cta-inner h2 span { background: linear-gradient(135deg, var(--primary), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .cta-inner p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 40px; }
+    .cta-form { display: flex; gap: 12px; max-width: 480px; margin: 0 auto 16px; }
+    .cta-input { flex: 1; padding: 14px 20px; border-radius: 10px; border: 1.5px solid rgba(91,79,232,.2); font-size: .95rem; outline: none; transition: border .2s; background: #fff; }
+    .cta-input:focus { border-color: var(--primary); }
+    .cta-note { font-size: .8rem; color: var(--text-muted); }
+
+    footer { background: var(--text); padding: 64px; color: rgba(255,255,255,.6); }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .footer-brand .logo { color: #fff; }
+    .footer-brand p { font-size: .85rem; margin-top: 12px; line-height: 1.7; }
+    .footer-col h4 { color: #fff; font-size: .9rem; font-weight: 700; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 10px; }
+    .footer-col ul li a { color: rgba(255,255,255,.55); text-decoration: none; font-size: .85rem; transition: color .2s; }
+    .footer-col ul li a:hover { color: #fff; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+
+    @media (max-width: 900px) {
+      nav { padding: 14px 24px; } .nav-links { display: none; }
+      .hero { padding: 100px 24px 60px; } .hero-inner { grid-template-columns: 1fr; gap: 40px; } .hero h1 { font-size: 2.4rem; }
+      .section { padding: 64px 24px; }
+      .features-grid, .testimonials-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .metrics-inner { grid-template-columns: 1fr; gap: 40px; } .metrics-section { padding: 60px 24px; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); } .steps-grid::before { display: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; } .cta-form { flex-direction: column; }
+      .logos-section { padding: 40px 24px; } .logos-row { gap: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="logo" href="#"><span class="logo-icon">👥</span>PeopleHub</a>
+  <ul class="nav-links">
+    <li><a href="#features">Funcionalidades</a></li>
+    <li><a href="#como-funciona">Como Funciona</a></li>
+    <li><a href="#depoimentos">Depoimentos</a></li>
+    <li><a href="#precos">Preços</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-ghost">Entrar</a>
+    <a href="#cta" class="btn-primary">Começar grátis</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-blob hero-blob-3"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span>Plataforma de RH nº 1 no Brasil</div>
+      <h1>O RH que sua empresa <span>merecia ter</span></h1>
+      <p>Gerencie colaboradores, recrutamento, onboarding, avaliações e feedback em um único lugar. Tome decisões mais inteligentes com dados em tempo real.</p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn-hero btn-hero-primary">Começar gratuitamente →</a>
+        <a href="#como-funciona" class="btn-hero btn-hero-secondary">▶ Ver demonstração</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>2.800+</strong><span>Colaboradores gerenciados</span></div>
+        <div class="hero-stat"><strong>eNPS 67</strong><span>Satisfação dos colaboradores</span></div>
+        <div class="hero-stat"><strong>98%</strong><span>Clientes satisfeitos</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="dashboard-preview">
+        <div class="db-topbar">
+          <div class="db-dots"><div class="db-dot db-dot-r"></div><div class="db-dot db-dot-y"></div><div class="db-dot db-dot-g"></div></div>
+          <span class="db-title">PeopleHub · Dashboard · Jun 2026</span>
+        </div>
+        <div class="db-body">
+          <div class="db-greeting">Bem-vindo de volta, Carlos 👋</div>
+          <div class="db-cards">
+            <div class="db-card"><div class="db-card-icon">👥</div><div class="db-card-val">2.847</div><div class="db-card-label">Colaboradores</div><div class="db-card-delta">+34 este mês</div></div>
+            <div class="db-card"><div class="db-card-icon">📌</div><div class="db-card-val">23</div><div class="db-card-label">Vagas Abertas</div><div class="db-card-delta">8 urgentes</div></div>
+            <div class="db-card"><div class="db-card-icon">🚀</div><div class="db-card-val">12</div><div class="db-card-label">Onboardings</div><div class="db-card-delta">5 novos</div></div>
+            <div class="db-card"><div class="db-card-icon">⭐</div><div class="db-card-val">67</div><div class="db-card-label">eNPS</div><div class="db-card-delta">▲ +4 trim.</div></div>
+          </div>
+          <div class="db-row">
+            <div class="db-chart-box">
+              <div class="db-chart-title">Headcount por Departamento</div>
+              <div class="db-bars">
+                <div class="db-bar" style="height:70%"></div><div class="db-bar" style="height:45%"></div>
+                <div class="db-bar" style="height:85%"></div><div class="db-bar" style="height:55%"></div>
+                <div class="db-bar" style="height:90%"></div><div class="db-bar" style="height:40%"></div>
+              </div>
+            </div>
+            <div class="db-chart-box">
+              <div class="db-chart-title">Atividade Recente</div>
+              <div class="db-activity">
+                <div class="db-activity-item"><div class="db-activity-dot"></div>Isabela Torres aceitou proposta</div>
+                <div class="db-activity-item"><div class="db-activity-dot"></div>Mariana Costa: onboarding OK</div>
+                <div class="db-activity-item"><div class="db-activity-dot"></div>48 avaliações pendentes</div>
+                <div class="db-activity-item"><div class="db-activity-dot"></div>5 feedbacks recebidos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="logos-section">
+  <div class="logos-label">Utilizado por empresas inovadoras em todo o Brasil</div>
+  <div class="logos-row">
+    <span class="logo-item">Nubank</span><span class="logo-item">iFood</span>
+    <span class="logo-item">Totvs</span><span class="logo-item">Creditas</span>
+    <span class="logo-item">Gympass</span><span class="logo-item">QuintoAndar</span>
+  </div>
+</div>
+
+<section id="features">
+  <div class="section">
+    <div class="section-tag">Funcionalidades</div>
+    <h2 class="section-title">Tudo que o RH precisa<br><span>em um só lugar</span></h2>
+    <p class="section-sub">Do recrutamento à retenção, o PeopleHub conecta cada etapa da jornada do colaborador com dados e automações inteligentes.</p>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(91,79,232,.1);">📊</div><h3>Dashboard Executivo</h3><p>Visão completa do RH em tempo real. Acompanhe headcount, eNPS, vagas e onboardings com gráficos interativos e alertas automáticos.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(255,107,107,.1);">📌</div><h3>Recrutamento & Seleção</h3><p>Gerencie todo o funil de recrutamento com 256+ candidatos. Triagem automática, entrevistas agendadas e propostas enviadas com um clique.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(78,205,196,.1);">🚀</div><h3>Onboarding Estruturado</h3><p>Crie trilhas de integração personalizadas por cargo. Acompanhe o progresso de novos colaboradores semana a semana com checklists inteligentes.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(251,191,36,.1);">⭐</div><h3>Avaliação de Desempenho</h3><p>Ciclos de avaliação 360°, autoavaliação e feedback de pares. Identifique talentos e desenvolva planos de ação individualizados.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(34,197,94,.1);">💬</div><h3>Feedback Contínuo</h3><p>Cultive uma cultura de feedback com Pulse Surveys, reconhecimentos e conversas 1:1. Meça o engajamento com eNPS trimestral.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(168,85,247,.1);">📈</div><h3>Relatórios & Analytics</h3><p>Relatórios automáticos de turnover, absenteísmo, diversidade e custos de pessoal. Exporte em PDF, Excel ou conecte via API.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="metrics-section">
+  <div class="metrics-inner">
+    <div class="metrics-text">
+      <div class="section-tag" style="background:rgba(255,255,255,.15);color:#fff;">Resultados Comprovados</div>
+      <h2>Empresas que usam o PeopleHub crescem mais rápido</h2>
+      <p>Reduza o tempo de contratação em até 40%, aumente o engajamento dos times e tome decisões baseadas em dados reais sobre pessoas.</p>
+      <a href="#cta" class="btn-white">Quero esses resultados →</a>
+    </div>
+    <div class="metrics-stats">
+      <div class="metric-box"><div class="metric-num">40%</div><div class="metric-label">Redução no tempo de contratação</div></div>
+      <div class="metric-box"><div class="metric-num">3×</div><div class="metric-label">Mais rápido no onboarding</div></div>
+      <div class="metric-box"><div class="metric-num">67</div><div class="metric-label">eNPS médio dos clientes</div></div>
+      <div class="metric-box"><div class="metric-num">98%</div><div class="metric-label">Taxa de satisfação</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="como-funciona" class="steps-section">
+  <div class="steps-inner">
+    <div style="text-align:center;max-width:600px;margin:0 auto;">
+      <div class="section-tag">Como Funciona</div>
+      <h2 class="section-title">Comece em <span>minutos</span></h2>
+      <p class="section-sub" style="margin:0 auto;">Implantação simples, sem precisar de TI. Sua equipe estará operando no PeopleHub no mesmo dia.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step"><div class="step-num">1</div><h3>Crie sua conta</h3><p>Cadastro em 2 minutos. Nenhum cartão necessário no período trial de 14 dias.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Importe colaboradores</h3><p>Importe sua base via planilha ou conecte com seu sistema atual via integração.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Configure módulos</h3><p>Ative Recrutamento, Onboarding ou Avaliação conforme a necessidade do seu RH.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Gerencie com dados</h3><p>Acompanhe indicadores em tempo real e tome decisões estratégicas sobre pessoas.</p></div>
+    </div>
+  </div>
+</div>
+
+<section id="depoimentos" class="testimonials-section">
+  <div class="testimonials-inner">
+    <div style="text-align:center;max-width:600px;margin:0 auto;">
+      <div class="section-tag">Depoimentos</div>
+      <h2 class="section-title">O que dizem nossos <span>clientes</span></h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"O PeopleHub transformou completamente a forma como gerenciamos nosso time. O dashboard de eNPS sozinho já justificou o investimento — passamos de 42 para 67 em dois trimestres."</p><div class="testimonial-author"><div class="author-avatar" style="background:linear-gradient(135deg,#5B4FE8,#7B6FF0);">AR</div><div><div class="author-name">Ana Ribeiro</div><div class="author-role">Head de RH · Fintech Series B</div></div></div></div>
+      <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Antes levávamos 3 semanas para contratar. Hoje, com o funil de recrutamento do PeopleHub, fechamos posições em 9 dias. O impacto no crescimento do time foi imediato."</p><div class="testimonial-author"><div class="author-avatar" style="background:linear-gradient(135deg,#FF6B6B,#FF8E53);">MF</div><div><div class="author-name">Marcos Ferreira</div><div class="author-role">VP de Pessoas · Startup de Logística</div></div></div></div>
+      <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Os ciclos de avaliação 360° eram um pesadelo em planilhas. Com o PeopleHub, 48 avaliações são gerenciadas automaticamente. A equipe ama a facilidade e o RH tem dados de verdade."</p><div class="testimonial-author"><div class="author-avatar" style="background:linear-gradient(135deg,#4ECDC4,#2CB5AC);">CS</div><div><div class="author-name">Camila Souza</div><div class="author-role">Gerente de RH · Scale-up SaaS</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="precos" class="pricing-section">
+  <div class="pricing-inner">
+    <div style="text-align:center;max-width:600px;margin:0 auto;">
+      <div class="section-tag">Preços</div>
+      <h2 class="section-title">Planos que <span>crescem com você</span></h2>
+      <p class="section-sub" style="margin:0 auto;">Sem surpresas. Cancele quando quiser. 14 dias grátis em qualquer plano.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card"><h3>Starter</h3><div class="price-num">R$299</div><div class="price-unit">/mês · até 50 colaboradores</div><ul class="price-features"><li><span class="check">✓</span> Dashboard completo</li><li><span class="check">✓</span> Recrutamento básico</li><li><span class="check">✓</span> Onboarding estruturado</li><li><span class="check">✓</span> Relatórios padrão</li><li style="color:#ccc;">✕ Avaliação 360°</li><li style="color:#ccc;">✕ Integrações avançadas</li></ul><a href="#cta" class="btn-plan btn-plan-outline">Começar grátis</a></div>
+      <div class="pricing-card featured"><div class="price-badge">Mais popular</div><h3>Pro</h3><div class="price-num">R$799</div><div class="price-unit">/mês · até 300 colaboradores</div><ul class="price-features"><li><span class="check">✓</span> Tudo do Starter</li><li><span class="check">✓</span> Avaliação de desempenho 360°</li><li><span class="check">✓</span> Feedback contínuo & eNPS</li><li><span class="check">✓</span> Pulse Surveys ilimitados</li><li><span class="check">✓</span> Analytics avançado</li><li><span class="check">✓</span> Suporte prioritário</li></ul><a href="#cta" class="btn-plan btn-plan-white">Começar grátis</a></div>
+      <div class="pricing-card"><h3>Enterprise</h3><div class="price-num">Custom</div><div class="price-unit">Colaboradores ilimitados</div><ul class="price-features"><li><span class="check">✓</span> Tudo do Pro</li><li><span class="check">✓</span> SSO & SAML</li><li><span class="check">✓</span> API completa</li><li><span class="check">✓</span> Integrações customizadas</li><li><span class="check">✓</span> SLA dedicado</li><li><span class="check">✓</span> Customer Success Manager</li></ul><a href="#cta" class="btn-plan btn-plan-outline">Falar com vendas</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="cta" class="cta-section">
+  <div class="cta-inner">
+    <div class="section-tag">Comece hoje</div>
+    <h2>Seu RH mais <span>inteligente</span> começa aqui</h2>
+    <p>14 dias grátis, sem cartão de crédito. Configure em minutos e veja o impacto nos primeiros dias.</p>
+    <div class="cta-form">
+      <input type="email" class="cta-input" placeholder="seu@email.com" />
+      <a href="#" class="btn-hero btn-hero-primary" style="white-space:nowrap;">Começar grátis</a>
+    </div>
+    <p class="cta-note">✓ Sem cartão de crédito · ✓ Cancele quando quiser · ✓ Suporte em português</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><a class="logo" href="#"><span class="logo-icon">👥</span>PeopleHub</a><p>O sistema de RH mais completo do Brasil. Gerencie pessoas, dados e processos em um único lugar.</p></div>
+      <div class="footer-col"><h4>Produto</h4><ul><li><a href="#">Dashboard</a></li><li><a href="#">Recrutamento</a></li><li><a href="#">Onboarding</a></li><li><a href="#">Avaliação de Desempenho</a></li><li><a href="#">Feedback</a></li><li><a href="#">Relatórios</a></li></ul></div>
+      <div class="footer-col"><h4>Empresa</h4><ul><li><a href="#">Sobre nós</a></li><li><a href="#">Blog</a></li><li><a href="#">Carreiras</a></li><li><a href="#">Imprensa</a></li><li><a href="#">Parceiros</a></li></ul></div>
+      <div class="footer-col"><h4>Suporte</h4><ul><li><a href="#">Central de Ajuda</a></li><li><a href="#">Documentação</a></li><li><a href="#">Status do Sistema</a></li><li><a href="#">Contato</a></li><li><a href="#">Privacidade</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 PeopleHub. Todos os direitos reservados.</span><span>Feito com ❤️ para o RH brasileiro</span></div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 20); });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.feature-card,.testimonial-card,.pricing-card,.step,.metric-box').forEach(el => {
+    el.style.opacity='0'; el.style.transform='translateY(24px)'; el.style.transition='opacity .5s ease,transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
